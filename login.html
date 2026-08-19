@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — CTLD Gestion de Personnel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+  <!-- Panneau gauche : identité institutionnelle -->
+  <div class="login-side">
+    <div class="seal">CTLD</div>
+    <div>
+      <h1>Registre du Personnel</h1>
+      <p class="tagline">Plateforme interne de gestion des agents, affectations et dossiers du CTLD.</p>
+    </div>
+    <p class="ref">DOSSIER N° RH-2026 · ACCÈS RÉSERVÉ AU PERSONNEL AUTORISÉ</p>
+  </div>
+
+  <!-- Panneau droit : formulaire -->
+  <div class="login-form-wrap">
+    <div class="login-form-card">
+      <span class="eyebrow">Accès sécurisé</span>
+      <h2>Connexion</h2>
+      <p class="subtitle">Connecte-toi avec tes identifiants pour accéder au registre.</p>
+
+      <div id="alert-erreur" class="alert alert-error"></div>
+
+      <form id="form-login">
+        <div class="field">
+          <label for="email">Adresse e-mail</label>
+          <input type="email" id="email" name="email" placeholder="nom@ctld.mg" required autocomplete="username">
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-login" style="width:100%; justify-content:center;">
+          Se connecter
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    // Si déjà connecté, redirection directe vers le tableau de bord
+    if (isAuthenticated()) {
+      window.location.href = "personnel.html";
+    }
+
+    const form = document.getElementById("form-login");
+    const btn = document.getElementById("btn-login");
+    const alertBox = document.getElementById("alert-erreur");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.classList.remove("visible");
+
+      const email = document.getElementById("email").value.trim();
+      const mot_de_passe = document.getElementById("password").value;
+
+      btn.disabled = true;
+      btn.textContent = "Connexion en cours…";
+
+      try {
+        await login(email, mot_de_passe);
+        window.location.href = "personnel.html";
+      } catch (err) {
+        alertBox.textContent = err.message || "Identifiants incorrects.";
+        alertBox.classList.add("visible");
+        btn.disabled = false;
+        btn.textContent = "Se connecter";
+      }
+    });
+  </script>
+</body>
+</html>

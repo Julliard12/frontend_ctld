@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registre du Personnel — CTLD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="seal">CTLD</div>
+        <span>Registre RH</span>
+      </div>
+
+      <nav>
+        <a href="personnel.html" class="nav-item active">Personnel</a>
+        <a href="#" class="nav-item">Affectations</a>
+        <a href="#" class="nav-item">Rapports</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-logout" type="button">Se déconnecter</button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <span class="eyebrow">Registre officiel</span>
+          <h1>Personnel</h1>
+          <p class="subtitle">Liste des agents enregistrés et de leur situation actuelle.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-nouveau">+ Nouvel agent</button>
+      </div>
+
+      <div id="alert-global" class="alert alert-error"></div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <input type="search" id="recherche" placeholder="Rechercher un nom, un poste…">
+          <span class="eyebrow" id="compteur">0 agent</span>
+        </div>
+
+        <table class="registre">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Matricule</th>
+              <th>Poste</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="corps-tableau">
+            <tr class="loading-row"><td colspan="5">Chargement du registre…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modale : ajout / édition -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card">
+      <h2 id="modal-titre">Nouvel agent</h2>
+
+      <div id="alert-modal" class="alert alert-error"></div>
+
+      <form id="form-agent">
+        <input type="hidden" id="agent-id">
+
+        <div class="field">
+          <label for="agent-nom">Nom</label>
+          <input type="text" id="agent-nom" required>
+        </div>
+
+        <div class="field">
+          <label for="agent-prenom">Prénom</label>
+          <input type="text" id="agent-prenom" required>
+        </div>
+
+        <!-- Champs uniquement nécessaires à la création (masqués en modification) -->
+        <div id="champs-creation-uniquement">
+          <div class="field">
+            <label for="agent-email">Email</label>
+            <input type="email" id="agent-email">
+          </div>
+
+          <div class="field">
+            <label for="agent-motdepasse">Mot de passe temporaire</label>
+            <input type="text" id="agent-motdepasse" placeholder="Au moins 6 caractères">
+          </div>
+
+          <div class="field">
+            <label for="agent-date-embauche">Date d'embauche</label>
+            <input type="date" id="agent-date-embauche">
+          </div>
+
+          <div class="field">
+            <label for="agent-id-service">ID Service</label>
+            <input type="number" id="agent-id-service" placeholder="Ex: 1">
+          </div>
+
+          <div class="field">
+            <label for="agent-id-role">ID Rôle</label>
+            <input type="number" id="agent-id-role" placeholder="Ex: 2">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="agent-poste">Poste</label>
+          <input type="text" id="agent-poste" required>
+        </div>
+
+        <div class="field" id="champ-statut">
+          <label for="agent-statut">Statut</label>
+          <select id="agent-statut">
+            <option value="Actif">Actif</option>
+            <option value="Inactif">Inactif</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-annuler">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="btn-enregistrer">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

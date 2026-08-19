@@ -1,0 +1,115 @@
+// ===== Gestion du token JWT =====
+function getToken() {
+  return localStorage.getItem("ctld_token");
+}
+
+function setToken(token) {
+  localStorage.setItem("ctld_token", token);
+}
+
+function clearToken() {
+  localStorage.removeItem("ctld_token");
+}
+
+function isAuthenticated() {
+  return !!getToken();
+}
+
+function requireAuth() {
+  if (!isAuthenticated()) {
+    window.location.href = "login.html";
+  }
+}
+
+function logout() {
+  clearToken();
+  window.location.href = "login.html";
+}
+
+// ===== Fonction générique d'appel API =====
+async function apiRequest(url, method = "GET", body = null, authNeeded = true) {
+  const headers = { "Content-Type": "application/json" };
+
+  if (authNeeded) {
+    const token = getToken();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const options = { method, headers };
+  if (body !== null) options.body = JSON.stringify(body);
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${url}`, options);
+  } catch (networkError) {
+    throw new Error("Impossible de contacter le serveur. Vérifie que l'API est démarrée.");
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    // 401 = pas connecté / token invalide, 403 = connecté mais rôle insuffisant
+    if (response.status === 401) {
+      clearToken();
+      window.location.href = "login.html";
+      return null;
+    }
+    // Pour un 403, on laisse l'appelant décider (ex: afficher "accès refusé")
+  }
+
+  if (!response.ok) {
+    let message = `Erreur ${response.status}`;
+    try {
+      const errData = await response.json();
+      // Ton back-end renvoie différents formats selon les routes :
+      if (errData.error) {
+        message = errData.error;
+      } else if (errData.errors && errData.errors.length > 0) {
+        // Format express-validator : { errors: [{ msg: "..." }] }
+        message = errData.errors.map(e => e.msg).join(" · ");
+      } else if (errData.message) {
+        message = errData.message;
+      }
+    } catch (_) {}
+    throw new Error(message);
+  }
+
+  if (response.status === 204) return true;
+
+  return await response.json();
+}
+
+// ===== Authentification =====
+async function login(email, mot_de_passe) {
+  const data = await apiRequest("/auth/login", "POST", { email, mot_de_passe: mot_de_passe }, false);
+  if (data && data.token) {
+    setToken(data.token);
+    // On garde aussi les infos de l'employé connecté (utile pour l'affichage)
+    if (data.employe) {
+      localStorage.setItem("ctld_user", JSON.stringify(data.employe));
+    }
+    return data;
+  }
+  throw new Error("Réponse inattendue du serveur.");
+}
+
+function getUtilisateurConnecte() {
+  const raw = localStorage.getItem("ctld_user");
+  return raw ? JSON.parse(raw) : null;
+}
+
+// ===== Employés =====
+async function listerEmployes() {
+  return apiRequest("/employes", "GET");
+}
+
+async function modifierEmploye(id, employe) {
+  return apiRequest(`/employes/${id}`, "PUT", employe);
+}
+
+async function supprimerEmploye(id) {
+  return apiRequest(`/employes/${id}`, "DELETE");
+}
+
+// Création d'un employé : ton back utilise /auth/register (plus complet)
+async function creerEmploye(employe) {
+  return apiRequest("/auth/register", "POST", employe, false);
+}
