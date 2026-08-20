@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Congés — CTLD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="seal">CTLD</div>
+        <span>Registre RH</span>
+      </div>
+
+      <nav>
+        <a href="personnel.html" class="nav-item">Personnel</a>
+        <a href="conges.html" class="nav-item active">Congés</a>
+        <a href="#" class="nav-item">Rapports</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-logout" type="button">Se déconnecter</button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <span class="eyebrow">Registre officiel</span>
+          <h1>Congés</h1>
+          <p class="subtitle">Mes demandes de congés et leur statut.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-nouvelle-demande">+ Nouvelle demande</button>
+      </div>
+
+      <div id="alert-global" class="alert alert-error"></div>
+
+      <!-- Mes demandes -->
+      <div class="card" style="margin-bottom: 32px;">
+        <div class="table-toolbar">
+          <span class="eyebrow">Mes demandes</span>
+          <span class="eyebrow" id="compteur-mine">0 demande</span>
+        </div>
+
+        <table class="registre">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Période</th>
+              <th>Jours</th>
+              <th>Statut</th>
+              <th>Motif</th>
+            </tr>
+          </thead>
+          <tbody id="corps-mes-demandes">
+            <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Demandes à valider : visible uniquement pour Manager / RH / Admin -->
+      <div class="card" id="section-validation" style="display:none;">
+        <div class="table-toolbar">
+          <span class="eyebrow">Demandes de l'équipe à traiter</span>
+          <select id="filtre-statut" style="padding:8px 12px; border:1px solid var(--color-border); border-radius:var(--radius); font-size:13px;">
+            <option value="">Tous les statuts</option>
+            <option value="En attente" selected>En attente</option>
+            <option value="Validée">Validée</option>
+            <option value="Refusée">Refusée</option>
+          </select>
+        </div>
+
+        <table class="registre">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Type</th>
+              <th>Période</th>
+              <th>Jours</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="corps-toutes-demandes">
+            <tr class="loading-row"><td colspan="6">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modale : nouvelle demande -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card">
+      <h2>Nouvelle demande de congé</h2>
+
+      <div id="alert-modal" class="alert alert-error"></div>
+
+      <form id="form-conge">
+        <div class="field">
+          <label for="conge-type">ID Type de congé</label>
+          <input type="number" id="conge-type" placeholder="Ex: 1" required>
+        </div>
+
+        <div class="field">
+          <label for="conge-debut">Date de début</label>
+          <input type="date" id="conge-debut" required>
+        </div>
+
+        <div class="field">
+          <label for="conge-fin">Date de fin</label>
+          <input type="date" id="conge-fin" required>
+        </div>
+
+        <div class="field">
+          <label for="conge-motif">Motif</label>
+          <input type="text" id="conge-motif" placeholder="Facultatif">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-annuler">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="btn-envoyer">Envoyer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : valider / refuser (Manager, RH, Admin) -->
+  <div class="modal-overlay" id="modal-validation-overlay">
+    <div class="modal-card">
+      <h2>Traiter la demande</h2>
+      <div id="alert-validation" class="alert alert-error"></div>
+
+      <div class="field">
+        <label for="commentaire-validation">Commentaire (facultatif)</label>
+        <input type="text" id="commentaire-validation" placeholder="Ex: Remplacement à prévoir">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-annuler-validation">Annuler</button>
+        <button type="button" class="btn btn-danger" id="btn-refuser">Refuser</button>
+        <button type="button" class="btn btn-primary" id="btn-valider">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="conges.js"></script>
+</body>
+</html>

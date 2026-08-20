@@ -78,8 +78,8 @@ async function apiRequest(url, method = "GET", body = null, authNeeded = true) {
 }
 
 // ===== Authentification =====
-async function login(email, mot_de_passe) {
-  const data = await apiRequest("/auth/login", "POST", { email, mot_de_passe: mot_de_passe }, false);
+async function login(email, motDePasse) {
+  const data = await apiRequest("/auth/login", "POST", { email, mot_de_passe: motDePasse }, false);
   if (data && data.token) {
     setToken(data.token);
     // On garde aussi les infos de l'employé connecté (utile pour l'affichage)
@@ -112,4 +112,25 @@ async function supprimerEmploye(id) {
 // Création d'un employé : ton back utilise /auth/register (plus complet)
 async function creerEmploye(employe) {
   return apiRequest("/auth/register", "POST", employe, false);
+}
+
+// ===== Congés =====
+async function listerMesConges() {
+  return apiRequest("/conges/mine", "GET");
+}
+
+async function listerToutesLesDemandes(statut = null) {
+  const query = statut ? `?statut=${encodeURIComponent(statut)}` : "";
+  return apiRequest(`/conges${query}`, "GET");
+}
+
+async function creerDemandeConge(demande) {
+  return apiRequest("/conges", "POST", demande);
+}
+
+async function validerConge(idDemande, decision, commentaire = "") {
+  return apiRequest(`/conges/${idDemande}/valider`, "PATCH", {
+    decision,
+    commentaire_validation: commentaire
+  });
 }

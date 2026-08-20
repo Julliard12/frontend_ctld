@@ -419,6 +419,7 @@ table.registre td {
 }
 .badge-statut.actif { background: var(--color-success-soft); color: var(--color-success); }
 .badge-statut.inactif { background: var(--color-danger-soft); color: var(--color-danger); }
+.badge-statut.attente { background: var(--color-gold-soft); color: var(--color-gold); }
 
 .row-actions {
   display: flex;
