@@ -134,3 +134,15 @@ async function validerConge(idDemande, decision, commentaire = "") {
     commentaire_validation: commentaire
   });
 }
+
+// ===== Soldes de congés =====
+// GET /soldes/mine renvoie TOUTES les années — le filtrage sur l'année
+// en cours se fait donc côté front (voir conges.js)
+async function listerMesSoldes() {
+  return apiRequest("/soldes/mine", "GET");
+}
+
+// GET /soldes exige ?id_employe=X (un employé à la fois, réservé RH/Admin)
+async function listerSoldeEmploye(idEmploye) {
+  return apiRequest(`/soldes?id_employe=${idEmploye}`, "GET");
+}

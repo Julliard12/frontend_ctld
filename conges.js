@@ -5,6 +5,8 @@ requireAuth();
 const utilisateur = getUtilisateurConnecte();
 const role = utilisateur ? utilisateur.role : null;
 const peutValider = ["Manager", "RH", "Admin"].includes(role);
+const peutVoirSoldesEquipe = ["RH", "Admin"].includes(role); // GET /soldes est réservé RH/Admin côté back
+const anneeEnCours = new Date().getFullYear();
 
 // ===== Références DOM =====
 const corpsMesDemandes = document.getElementById("corps-mes-demandes");
@@ -13,6 +15,9 @@ const sectionValidation = document.getElementById("section-validation");
 const corpsToutesDemandes = document.getElementById("corps-toutes-demandes");
 const filtreStatut = document.getElementById("filtre-statut");
 const alertGlobal = document.getElementById("alert-global");
+const corpsMesSoldes = document.getElementById("corps-mes-soldes");
+const sectionSoldesEquipe = document.getElementById("section-soldes-equipe");
+const corpsSoldesEquipe = document.getElementById("corps-soldes-equipe");
 
 const modalOverlay = document.getElementById("modal-overlay");
 const formConge = document.getElementById("form-conge");
@@ -27,10 +32,16 @@ let demandeEnCoursDeTraitement = null; // id de la demande sélectionnée pour v
 // ===== Chargement initial =====
 document.addEventListener("DOMContentLoaded", () => {
   chargerMesDemandes();
+  chargerMesSoldes();
 
   if (peutValider) {
     sectionValidation.style.display = "block";
     chargerToutesLesDemandes();
+  }
+
+  if (peutVoirSoldesEquipe) {
+    sectionSoldesEquipe.style.display = "block";
+    chargerSoldesEquipe();
   }
 });
 
@@ -80,6 +91,73 @@ function formatDate(dateStr) {
   if (!dateStr) return "—";
   const d = new Date(dateStr);
   return d.toLocaleDateString("fr-FR");
+}
+
+// ===== Mes soldes (filtré sur l'année en cours, car /soldes/mine renvoie tout) =====
+async function chargerMesSoldes() {
+  try {
+    const tousLesSoldes = await listerMesSoldes();
+    const soldes = tousLesSoldes.filter(s => s.annee === anneeEnCours);
+
+    document.getElementById("annee-solde").textContent = anneeEnCours;
+
+    if (soldes.length === 0) {
+      corpsMesSoldes.innerHTML = `<tr><td colspan="4"><div class="empty-state">Aucun solde initialisé pour ${anneeEnCours}.</div></td></tr>`;
+      return;
+    }
+
+    corpsMesSoldes.innerHTML = soldes.map(s => `
+      <tr>
+        <td>${escapeHtml(s.libelle_type)}</td>
+        <td>${s.solde_initial}</td>
+        <td>${s.solde_consomme}</td>
+        <td><strong>${s.solde_restant === null ? "—" : s.solde_restant}</strong></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    afficherErreurGlobale(err.message);
+  }
+}
+
+// ===== Soldes de l'équipe (RH / Admin uniquement) =====
+// Le back-end n'a pas de route "tous les employés d'un coup" :
+// on récupère la liste des employés, puis on interroge le solde de chacun.
+async function chargerSoldesEquipe() {
+  try {
+    const employes = await listerEmployes();
+
+    const resultats = await Promise.all(
+      employes.map(async (emp) => {
+        try {
+          const soldes = await listerSoldeEmploye(emp.id_employe);
+          return soldes
+            .filter(s => s.annee === anneeEnCours)
+            .map(s => ({ ...s, nom: emp.nom, prenom: emp.prenom }));
+        } catch (_) {
+          return []; // si un employé n'a pas encore de solde, on l'ignore silencieusement
+        }
+      })
+    );
+
+    const toutesLesLignes = resultats.flat();
+
+    if (toutesLesLignes.length === 0) {
+      corpsSoldesEquipe.innerHTML = `<tr><td colspan="5"><div class="empty-state">Aucun solde initialisé pour ${anneeEnCours}.</div></td></tr>`;
+      return;
+    }
+
+    corpsSoldesEquipe.innerHTML = toutesLesLignes.map(s => `
+      <tr>
+        <td>${escapeHtml(s.nom)} ${escapeHtml(s.prenom)}</td>
+        <td>${escapeHtml(s.libelle_type)}</td>
+        <td>${s.solde_initial}</td>
+        <td>${s.solde_consomme}</td>
+        <td><strong>${s.solde_restant === null ? "—" : s.solde_restant}</strong></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    afficherErreurGlobale(err.message);
+  }
 }
 
 // ===== Toutes les demandes (Manager / RH / Admin) =====
@@ -135,7 +213,8 @@ async function traiterDemande(decision) {
     await validerConge(demandeEnCoursDeTraitement, decision, commentaireValidation.value.trim());
     modalValidationOverlay.classList.remove("visible");
     await chargerToutesLesDemandes();
-    await chargerMesDemandes(); // au cas où le manager valide sa propre visibilité
+    await chargerMesDemandes();
+    if (peutVoirSoldesEquipe) await chargerSoldesEquipe();
   } catch (err) {
     alertValidation.textContent = err.message;
     alertValidation.classList.add("visible");

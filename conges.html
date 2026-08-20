@@ -42,6 +42,28 @@
 
       <div id="alert-global" class="alert alert-error"></div>
 
+      <!-- Mes soldes -->
+      <div class="card" style="margin-bottom: 32px;">
+        <div class="table-toolbar">
+          <span class="eyebrow">Mes soldes de congés</span>
+          <span class="eyebrow" id="annee-solde">2026</span>
+        </div>
+
+        <table class="registre">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Solde initial</th>
+              <th>Consommé</th>
+              <th>Restant</th>
+            </tr>
+          </thead>
+          <tbody id="corps-mes-soldes">
+            <tr class="loading-row"><td colspan="4">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <!-- Mes demandes -->
       <div class="card" style="margin-bottom: 32px;">
         <div class="table-toolbar">
@@ -66,7 +88,7 @@
       </div>
 
       <!-- Demandes à valider : visible uniquement pour Manager / RH / Admin -->
-      <div class="card" id="section-validation" style="display:none;">
+      <div class="card" id="section-validation" style="display:none; margin-bottom: 32px;">
         <div class="table-toolbar">
           <span class="eyebrow">Demandes de l'équipe à traiter</span>
           <select id="filtre-statut" style="padding:8px 12px; border:1px solid var(--color-border); border-radius:var(--radius); font-size:13px;">
@@ -90,6 +112,28 @@
           </thead>
           <tbody id="corps-toutes-demandes">
             <tr class="loading-row"><td colspan="6">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Soldes de l'équipe : visible uniquement pour Manager / RH / Admin -->
+      <div class="card" id="section-soldes-equipe" style="display:none;">
+        <div class="table-toolbar">
+          <span class="eyebrow">Soldes de l'équipe</span>
+        </div>
+
+        <table class="registre">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Type</th>
+              <th>Solde initial</th>
+              <th>Consommé</th>
+              <th>Restant</th>
+            </tr>
+          </thead>
+          <tbody id="corps-soldes-equipe">
+            <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
           </tbody>
         </table>
       </div>
