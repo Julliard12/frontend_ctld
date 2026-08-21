@@ -135,6 +135,19 @@ async function validerConge(idDemande, decision, commentaire = "") {
   });
 }
 
+async function annulerConge(idDemande) {
+  return apiRequest(`/conges/${idDemande}/annuler`, "PATCH");
+}
+
+// ===== Mon profil =====
+async function monProfil() {
+  return apiRequest("/employes/me", "GET");
+}
+
+async function modifierMonPoste(poste) {
+  return apiRequest("/employes/me", "PUT", { poste });
+}
+
 // ===== Soldes de congés =====
 // GET /soldes/mine renvoie TOUTES les années — le filtrage sur l'année
 // en cours se fait donc côté front (voir conges.js)

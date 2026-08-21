@@ -1,6 +1,11 @@
 // ===== Protection de la page =====
 requireAuth();
 
+// ===== Vérification du rôle (accès réservé RH / Admin) =====
+const utilisateurConnecte = getUtilisateurConnecte();
+const roleConnecte = utilisateurConnecte ? utilisateurConnecte.role : null;
+const aAccesPersonnel = ["RH", "Admin"].includes(roleConnecte);
+
 // ===== Références DOM =====
 const corpsTableau = document.getElementById("corps-tableau");
 const compteur = document.getElementById("compteur");
@@ -28,7 +33,22 @@ const champIdRole = document.getElementById("agent-id-role");
 let listeAgents = [];
 
 // ===== Chargement initial =====
-document.addEventListener("DOMContentLoaded", chargerAgents);
+document.addEventListener("DOMContentLoaded", () => {
+  if (!aAccesPersonnel) {
+    document.getElementById("btn-nouveau").style.display = "none";
+    recherche.style.display = "none";
+    corpsTableau.innerHTML = `
+      <tr><td colspan="5">
+        <div class="empty-state">
+          <span class="eyebrow">Accès restreint</span>
+          Cette section est réservée aux rôles RH et Admin.
+        </div>
+      </td></tr>`;
+    compteur.textContent = "";
+    return;
+  }
+  chargerAgents();
+});
 
 async function chargerAgents() {
   try {

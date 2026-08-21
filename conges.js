@@ -8,6 +8,11 @@ const peutValider = ["Manager", "RH", "Admin"].includes(role);
 const peutVoirSoldesEquipe = ["RH", "Admin"].includes(role); // GET /soldes est réservé RH/Admin côté back
 const anneeEnCours = new Date().getFullYear();
 
+// Masquer le lien "Personnel" du menu si l'utilisateur n'y a pas accès (réservé RH/Admin)
+document.querySelectorAll('a[href="personnel.html"]').forEach(el => {
+  if (!["RH", "Admin"].includes(role)) el.style.display = "none";
+});
+
 // ===== Références DOM =====
 const corpsMesDemandes = document.getElementById("corps-mes-demandes");
 const compteurMine = document.getElementById("compteur-mine");
@@ -180,6 +185,7 @@ async function chargerToutesLesDemandes() {
         <td><span class="badge-statut ${classeStatut(d.statut)}">${escapeHtml(d.statut)}</span></td>
         <td>
           ${d.statut === "En attente" ? `<div class="row-actions"><button type="button" data-id="${d.id_demande}" class="btn-traiter">Traiter</button></div>` : ""}
+          ${d.statut === "Validée" ? `<div class="row-actions"><button type="button" data-id="${d.id_demande}" class="danger btn-annuler-conge">Annuler</button></div>` : ""}
         </td>
       </tr>
     `).join("");
@@ -191,13 +197,30 @@ async function chargerToutesLesDemandes() {
 if (peutValider) {
   filtreStatut.addEventListener("change", chargerToutesLesDemandes);
 
-  corpsToutesDemandes.addEventListener("click", (e) => {
-    const btn = e.target.closest(".btn-traiter");
-    if (!btn) return;
-    demandeEnCoursDeTraitement = btn.dataset.id;
-    commentaireValidation.value = "";
-    alertValidation.classList.remove("visible");
-    modalValidationOverlay.classList.add("visible");
+  corpsToutesDemandes.addEventListener("click", async (e) => {
+    const btnTraiter = e.target.closest(".btn-traiter");
+    if (btnTraiter) {
+      demandeEnCoursDeTraitement = btnTraiter.dataset.id;
+      commentaireValidation.value = "";
+      alertValidation.classList.remove("visible");
+      modalValidationOverlay.classList.add("visible");
+      return;
+    }
+
+    const btnAnnuler = e.target.closest(".btn-annuler-conge");
+    if (btnAnnuler) {
+      const ok = confirm("Annuler cette demande déjà validée ? Le solde sera restauré.");
+      if (!ok) return;
+
+      try {
+        await annulerConge(btnAnnuler.dataset.id);
+        await chargerToutesLesDemandes();
+        await chargerMesDemandes();
+        if (peutVoirSoldesEquipe) await chargerSoldesEquipe();
+      } catch (err) {
+        afficherErreurGlobale(err.message);
+      }
+    }
   });
 
   document.getElementById("btn-annuler-validation").addEventListener("click", () => {
