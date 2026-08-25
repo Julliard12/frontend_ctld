@@ -148,6 +148,39 @@ async function modifierMonPoste(poste) {
   return apiRequest("/employes/me", "PUT", { poste });
 }
 
+async function modifierMaPhoto(photoBase64) {
+  return apiRequest("/employes/me", "PUT", { photo: photoBase64 });
+}
+
+// ===== Absences =====
+async function listerMesAbsences() {
+  return apiRequest("/absences/mine", "GET");
+}
+
+async function listerToutesLesAbsences(statut = null) {
+  const query = statut ? `?statut=${encodeURIComponent(statut)}` : "";
+  return apiRequest(`/absences${query}`, "GET");
+}
+
+async function declarerAbsence(absence) {
+  return apiRequest("/absences", "POST", absence);
+}
+
+async function validerAbsence(idAbsence, decision, commentaire = "") {
+  return apiRequest(`/absences/${idAbsence}/valider`, "PATCH", {
+    decision,
+    commentaire_validation: commentaire
+  });
+}
+
+async function annulerAbsence(idAbsence) {
+  return apiRequest(`/absences/${idAbsence}/annuler`, "PATCH");
+}
+
+async function ajouterJustificatifAbsence(idAbsence, justificatif) {
+  return apiRequest(`/absences/${idAbsence}/justificatif`, "PUT", { justificatif });
+}
+
 // ===== Soldes de congés =====
 // GET /soldes/mine renvoie TOUTES les années — le filtrage sur l'année
 // en cours se fait donc côté front (voir conges.js)

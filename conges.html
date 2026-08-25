@@ -21,6 +21,7 @@
       <nav>
         <a href="personnel.html" class="nav-item">Personnel</a>
         <a href="conges.html" class="nav-item active">Congés</a>
+        <a href="absences.html" class="nav-item">Absences</a>
         <a href="profil.html" class="nav-item">Mon profil</a>
       </nav>
 
@@ -35,107 +36,123 @@
         <div>
           <span class="eyebrow">Registre officiel</span>
           <h1>Congés</h1>
-          <p class="subtitle">Mes demandes de congés et leur statut.(NB:Les chiffres sur le soldes sont le nombres de jours de congée que l' employé peut prendre dans une année)</p>
+          <p class="subtitle">Mes demandes de congés et leur statut.</p>
         </div>
         <button class="btn btn-primary" id="btn-nouvelle-demande">+ Nouvelle demande</button>
       </div>
 
       <div id="alert-global" class="alert alert-error"></div>
 
-      <!-- Mes soldes -->
-      <div class="card" style="margin-bottom: 32px;">
-        <div class="table-toolbar">
-          <span class="eyebrow">Mes soldes de congés</span>
-          <span class="eyebrow" id="annee-solde">2026</span>
-        </div>
-
-        <table class="registre">
-          <thead>
-            <tr>
-              <th>Type</th>
-              <th>Solde initial</th>
-              <th>Consommé</th>
-              <th>Restant</th>
-            </tr>
-          </thead>
-          <tbody id="corps-mes-soldes">
-            <tr class="loading-row"><td colspan="4">Chargement…</td></tr>
-          </tbody>
-        </table>
+      <!-- Onglets -->
+      <div class="tabs">
+        <button type="button" class="tab-button active" data-tab="mes-demandes">Mes demandes</button>
+        <button type="button" class="tab-button" data-tab="mes-soldes">Mes soldes</button>
+        <button type="button" class="tab-button" id="tab-btn-validation" data-tab="validation" style="display:none;">Demandes à traiter</button>
+        <button type="button" class="tab-button" id="tab-btn-soldes-equipe" data-tab="soldes-equipe" style="display:none;">Soldes de l'équipe</button>
       </div>
 
-      <!-- Mes demandes -->
-      <div class="card" style="margin-bottom: 32px;">
-        <div class="table-toolbar">
-          <span class="eyebrow">Mes demandes</span>
-          <span class="eyebrow" id="compteur-mine">0 demande</span>
-        </div>
+      <!-- Onglet : Mes demandes -->
+      <div class="tab-panel active" id="panel-mes-demandes">
+        <div class="card">
+          <div class="table-toolbar">
+            <span class="eyebrow">Mes demandes</span>
+            <span class="eyebrow" id="compteur-mine">0 demande</span>
+          </div>
 
-        <table class="registre">
-          <thead>
-            <tr>
-              <th>Type</th>
-              <th>Période</th>
-              <th>Jours</th>
-              <th>Statut</th>
-              <th>Motif</th>
-            </tr>
-          </thead>
-          <tbody id="corps-mes-demandes">
-            <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
-          </tbody>
-        </table>
+          <table class="registre">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Période</th>
+                <th>Jours</th>
+                <th>Statut</th>
+                <th>Motif</th>
+              </tr>
+            </thead>
+            <tbody id="corps-mes-demandes">
+              <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Demandes à valider : visible uniquement pour Manager / RH / Admin -->
-      <div class="card" id="section-validation" style="display:none; margin-bottom: 32px;">
-        <div class="table-toolbar">
-          <span class="eyebrow">Demandes de l'équipe à traiter</span>
-          <select id="filtre-statut" style="padding:8px 12px; border:1px solid var(--color-border); border-radius:var(--radius); font-size:13px;">
-            <option value="">Tous les statuts</option>
-            <option value="En attente" selected>En attente</option>
-            <option value="Validée">Validée</option>
-            <option value="Refusée">Refusée</option>
-          </select>
-        </div>
+      <!-- Onglet : Mes soldes -->
+      <div class="tab-panel" id="panel-mes-soldes">
+        <div class="card">
+          <div class="table-toolbar">
+            <span class="eyebrow">Mes soldes de congés</span>
+            <span class="eyebrow" id="annee-solde">2026</span>
+          </div>
 
-        <table class="registre">
-          <thead>
-            <tr>
-              <th>Agent</th>
-              <th>Type</th>
-              <th>Période</th>
-              <th>Jours</th>
-              <th>Statut</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="corps-toutes-demandes">
-            <tr class="loading-row"><td colspan="6">Chargement…</td></tr>
-          </tbody>
-        </table>
+          <table class="registre">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Solde initial</th>
+                <th>Consommé</th>
+                <th>Restant</th>
+              </tr>
+            </thead>
+            <tbody id="corps-mes-soldes">
+              <tr class="loading-row"><td colspan="4">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Soldes de l'équipe : visible uniquement pour Manager / RH / Admin -->
-      <div class="card" id="section-soldes-equipe" style="display:none;">
-        <div class="table-toolbar">
-          <span class="eyebrow">Soldes de l'équipe</span>
-        </div>
+      <!-- Onglet : Demandes à valider (Manager / RH / Admin) -->
+      <div class="tab-panel" id="panel-validation">
+        <div class="card">
+          <div class="table-toolbar">
+            <span class="eyebrow">Demandes de l'équipe à traiter</span>
+            <select id="filtre-statut" style="padding:8px 12px; border:1px solid var(--color-border); border-radius:var(--radius); font-size:13px;">
+              <option value="">Tous les statuts</option>
+              <option value="En attente" selected>En attente</option>
+              <option value="Validée">Validée</option>
+              <option value="Refusée">Refusée</option>
+            </select>
+          </div>
 
-        <table class="registre">
-          <thead>
-            <tr>
-              <th>Agent</th>
-              <th>Type</th>
-              <th>Solde initial</th>
-              <th>Consommé</th>
-              <th>Restant</th>
-            </tr>
-          </thead>
-          <tbody id="corps-soldes-equipe">
-            <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
-          </tbody>
-        </table>
+          <table class="registre">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Type</th>
+                <th>Période</th>
+                <th>Jours</th>
+                <th>Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="corps-toutes-demandes">
+              <tr class="loading-row"><td colspan="6">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Onglet : Soldes de l'équipe (RH / Admin) -->
+      <div class="tab-panel" id="panel-soldes-equipe">
+        <div class="card">
+          <div class="table-toolbar">
+            <span class="eyebrow">Soldes de l'équipe</span>
+          </div>
+
+          <table class="registre">
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Type</th>
+                <th>Solde initial</th>
+                <th>Consommé</th>
+                <th>Restant</th>
+              </tr>
+            </thead>
+            <tbody id="corps-soldes-equipe">
+              <tr class="loading-row"><td colspan="5">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>

@@ -36,8 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("profil-nom-complet").textContent = `${profil.nom} ${profil.prenom}`;
     document.getElementById("profil-matricule").textContent = `#${String(profil.id_employe).padStart(4, "0")}`;
-    document.getElementById("profil-initiales").textContent =
-      `${(profil.nom || "?")[0]}${(profil.prenom || "?")[0]}`.toUpperCase();
+    afficherAvatar(profil);
 
     document.getElementById("profil-email").textContent = profil.email || "—";
     document.getElementById("profil-telephone").textContent = profil.telephone || "—";
@@ -55,6 +54,68 @@ document.addEventListener("DOMContentLoaded", async () => {
     chargementProfil.textContent = "Impossible de charger le profil.";
   }
 });
+
+function afficherAvatar(profil) {
+  const avatar = document.getElementById("profil-avatar");
+  if (profil.photo) {
+    avatar.innerHTML = `<img src="${profil.photo}" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+  } else {
+    const initiales = `${(profil.nom || "?")[0] || "?"}${(profil.prenom || "?")[0] || "?"}`.toUpperCase();
+    avatar.textContent = initiales;
+  }
+}
+
+// ===== Changer la photo de profil =====
+document.getElementById("btn-changer-photo").addEventListener("click", () => {
+  document.getElementById("profil-photo-input").click();
+});
+
+document.getElementById("profil-photo-input").addEventListener("change", async (e) => {
+  const fichier = e.target.files[0];
+  if (!fichier) return;
+
+  if (!fichier.type.startsWith("image/")) {
+    afficherErreur("Merci de choisir un fichier image.");
+    return;
+  }
+
+  try {
+    const photoBase64 = await redimensionnerEtEncoder(fichier, 300);
+    await modifierMaPhoto(photoBase64);
+    afficherAvatar({ photo: photoBase64 });
+    afficherSucces("Photo de profil mise à jour.");
+  } catch (err) {
+    afficherErreur(err.message || "Impossible de mettre à jour la photo.");
+  }
+});
+
+// Redimensionne l'image côté navigateur avant envoi, pour ne pas stocker
+// des fichiers trop lourds en base de données.
+function redimensionnerEtEncoder(fichier, tailleMax) {
+  return new Promise((resolve, reject) => {
+    const lecteur = new FileReader();
+    lecteur.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const ratio = Math.min(tailleMax / img.width, tailleMax / img.height, 1);
+        const largeur = img.width * ratio;
+        const hauteur = img.height * ratio;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = largeur;
+        canvas.height = hauteur;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, largeur, hauteur);
+
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => reject(new Error("Image invalide."));
+      img.src = e.target.result;
+    };
+    lecteur.onerror = () => reject(new Error("Impossible de lire le fichier."));
+    lecteur.readAsDataURL(fichier);
+  });
+}
 
 // ===== Modifier le poste =====
 document.getElementById("btn-enregistrer-poste").addEventListener("click", async () => {

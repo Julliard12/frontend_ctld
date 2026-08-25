@@ -61,6 +61,14 @@ async function chargerAgents() {
   }
 }
 
+function avatarHtml(agent, taille = "") {
+  const initiales = `${(agent.nom || "?")[0] || "?"}${(agent.prenom || "?")[0] || "?"}`.toUpperCase();
+  if (agent.photo) {
+    return `<img src="${agent.photo}" class="avatar ${taille}" alt="">`;
+  }
+  return `<div class="avatar ${taille}">${initiales}</div>`;
+}
+
 function afficherAgents(agents) {
   compteur.textContent = `${agents.length} agent${agents.length === 1 ? "" : "s"}`;
 
@@ -78,8 +86,13 @@ function afficherAgents(agents) {
   corpsTableau.innerHTML = agents.map(agent => `
     <tr>
       <td class="nom-cell">
-        <strong>${escapeHtml(agent.nom)} ${escapeHtml(agent.prenom)}</strong>
-        <span>${escapeHtml(agent.nom_service || "—")} · ${escapeHtml(agent.libelle_role || "")}</span>
+        <div class="nom-cell-flex">
+          ${avatarHtml(agent)}
+          <div>
+            <strong>${escapeHtml(agent.nom)} ${escapeHtml(agent.prenom)}</strong>
+            <span>${escapeHtml(agent.nom_service || "—")} · ${escapeHtml(agent.libelle_role || "")}</span>
+          </div>
+        </div>
       </td>
       <td><span class="matricule">#${String(agent.id_employe).padStart(4, "0")}</span></td>
       <td>${escapeHtml(agent.poste || "—")}</td>

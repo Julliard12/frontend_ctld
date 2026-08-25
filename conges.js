@@ -16,12 +16,10 @@ document.querySelectorAll('a[href="personnel.html"]').forEach(el => {
 // ===== Références DOM =====
 const corpsMesDemandes = document.getElementById("corps-mes-demandes");
 const compteurMine = document.getElementById("compteur-mine");
-const sectionValidation = document.getElementById("section-validation");
 const corpsToutesDemandes = document.getElementById("corps-toutes-demandes");
 const filtreStatut = document.getElementById("filtre-statut");
 const alertGlobal = document.getElementById("alert-global");
 const corpsMesSoldes = document.getElementById("corps-mes-soldes");
-const sectionSoldesEquipe = document.getElementById("section-soldes-equipe");
 const corpsSoldesEquipe = document.getElementById("corps-soldes-equipe");
 
 const modalOverlay = document.getElementById("modal-overlay");
@@ -34,18 +32,38 @@ const commentaireValidation = document.getElementById("commentaire-validation");
 
 let demandeEnCoursDeTraitement = null; // id de la demande sélectionnée pour validation/refus
 
+// ===== Onglets =====
+function activerOnglet(nomOnglet) {
+  document.querySelectorAll(".tab-button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === nomOnglet);
+  });
+  document.querySelectorAll(".tab-panel").forEach(panel => {
+    panel.classList.toggle("active", panel.id === `panel-${nomOnglet}`);
+  });
+}
+
+document.querySelectorAll(".tab-button").forEach(btn => {
+  btn.addEventListener("click", () => activerOnglet(btn.dataset.tab));
+});
+
+// Afficher les onglets réservés selon le rôle
+if (peutValider) {
+  document.getElementById("tab-btn-validation").style.display = "inline-block";
+}
+if (peutVoirSoldesEquipe) {
+  document.getElementById("tab-btn-soldes-equipe").style.display = "inline-block";
+}
+
 // ===== Chargement initial =====
 document.addEventListener("DOMContentLoaded", () => {
   chargerMesDemandes();
   chargerMesSoldes();
 
   if (peutValider) {
-    sectionValidation.style.display = "block";
     chargerToutesLesDemandes();
   }
 
   if (peutVoirSoldesEquipe) {
-    sectionSoldesEquipe.style.display = "block";
     chargerSoldesEquipe();
   }
 });

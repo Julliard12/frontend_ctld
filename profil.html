@@ -21,6 +21,7 @@
       <nav>
         <a href="personnel.html" class="nav-item">Personnel</a>
         <a href="conges.html" class="nav-item">Congés</a>
+        <a href="absences.html" class="nav-item">Absences</a>
         <a href="profil.html" class="nav-item active">Mon profil</a>
       </nav>
 
@@ -47,10 +48,16 @@
 
         <div id="contenu-profil" style="display:none;">
           <div style="display:flex; align-items:center; gap: 16px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--color-border);">
-            <div class="seal" style="width:56px; height:56px; color: var(--color-navy); border-color: var(--color-navy);" id="profil-initiales">--</div>
+            <div style="position:relative;">
+              <div class="avatar avatar-large" id="profil-avatar">--</div>
+              <input type="file" id="profil-photo-input" accept="image/*" style="display:none;">
+            </div>
             <div>
               <h2 id="profil-nom-complet" style="font-size: 20px;">—</h2>
               <span class="matricule" id="profil-matricule">#0000</span>
+              <div style="margin-top: 8px;">
+                <button type="button" class="btn btn-ghost" id="btn-changer-photo" style="font-size:12px; padding: 6px 12px;">Changer la photo</button>
+              </div>
             </div>
           </div>
 
